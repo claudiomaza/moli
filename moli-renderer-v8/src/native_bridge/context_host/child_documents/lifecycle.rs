@@ -4,7 +4,7 @@ use crate::{
         dispatch_beforeunload_for_runtime_owner, dispatch_pagehide_for_runtime_owner,
     },
     detached_event_target::dispatch_detached_simple_event,
-    document_runtime::DomHandle,
+    document_runtime::{DocumentLifecycleTiming, DomHandle},
     dom::native::DocumentReadyState,
     frame_owner_model::{
         FrameDocumentCompleteLifecycleAction, FrameDocumentDescendantLoadCompletion,
@@ -712,6 +712,12 @@ impl PageScriptHost {
                 crate::native_bridge::WindowDocumentOwner::Frame(action.owner()),
             );
         }
+        self.record_child_document_lifecycle_timing(
+            scope,
+            child_handle,
+            action.owner(),
+            DocumentLifecycleTiming::DomContentLoadedStart,
+        );
         let event_dispatched = self
             .child_browsing_context_document_wrapper(scope, child_handle)
             .is_some_and(|document| {
@@ -725,6 +731,12 @@ impl PageScriptHost {
                     false,
                 )
             });
+        self.record_child_document_lifecycle_timing(
+            scope,
+            child_handle,
+            action.owner(),
+            DocumentLifecycleTiming::DomContentLoadedEnd,
+        );
         if event_dispatched {
             FrameDocumentLifecycleTaskEffect::EventDispatched
         } else {
