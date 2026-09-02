@@ -418,8 +418,12 @@ impl DocumentRuntime {
         let mut path = DispatchTargets::new();
         let mut light_tree = None;
         let mut check_window = true;
+        // A caller-created composed event is not confined to the tree that
+        // contains its reference source. Its path crosses shadow boundaries
+        // normally while `source` is retargeted for each listener.
         if let Some(source_target) =
             source_target_for_reference_event(scope, host_ptr, state, event_type)
+            && !state.boolean(scope, "composed")
         {
             path = DispatchTargets::from_vec(
                 self.build_source_scoped_propagation_path(dispatch_target, source_target),
@@ -694,7 +698,8 @@ fn source_target_for_reference_event<'s>(
 ) -> Option<EventTargetHandle> {
     let source = match event_type? {
         "beforetoggle" | "command" | "interest" | "loseinterest" | "toggle" => {
-            state.get(scope, "source")?
+            // CommandEvent and ToggleEvent keep the original source in a private slot.
+            crate::context_bootstrap::event_attribute(scope, state.event, "source")?
         }
         "submit" => crate::context_bootstrap::submit_event_submitter_value(scope, state.event)?,
         _ => return None,
