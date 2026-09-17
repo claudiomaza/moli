@@ -199,9 +199,8 @@ pub(super) fn can_access_object_url(
     key.data_and_type(url).is_some()
 }
 
-/// Top-level navigation is exempt from the object URL storage-key check.
-pub(super) fn top_level_navigation_blob_bytes(url: &str) -> Option<(Vec<u8>, String)> {
-    blob_store().object_url_bytes_and_type(url)
+pub(super) fn object_url_body_and_type(url: &str) -> Option<(String, String)> {
+    blob_store().object_url_body_and_type(url)
 }
 
 pub(super) fn object_url_shared_bytes_and_type(url: &str) -> Option<(Arc<[u8]>, String)> {
