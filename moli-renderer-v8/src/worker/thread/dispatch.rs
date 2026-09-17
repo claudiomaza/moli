@@ -2373,6 +2373,8 @@ fn service_worker_respond_with_settled<'s>(
                     );
                 }
 
+                let body_is_null =
+                    crate::network_host::body_stream_object(scope, response).is_none();
                 let body_source_id = new_network_body_source_id();
                 let sink = BodyChunkSink {
                     write: Rc::new(move |scope, _, bytes| {
@@ -2387,9 +2389,9 @@ fn service_worker_respond_with_settled<'s>(
                     sink,
                 );
                 match body {
-                    MaterializedResponseBody::Ready(body) => {
-                        ServiceWorkerFetchResult::Response(head.with_body(body))
-                    }
+                    MaterializedResponseBody::Ready(body) => ServiceWorkerFetchResult::Response(
+                        service_worker_fetch_response_from_materialized(head, body, body_is_null),
+                    ),
                     MaterializedResponseBody::Pending(promise) => {
                         if service_worker_respond_with_pending_body(
                             scope,
@@ -2538,6 +2540,18 @@ fn service_worker_response_pipe(
             written: 0,
         },
     )
+}
+
+fn service_worker_fetch_response_from_materialized(
+    head: MaterializedResponseHead,
+    body: Vec<u8>,
+    body_is_null: bool,
+) -> ServiceWorkerFetchResponse {
+    ServiceWorkerFetchResponse {
+        head,
+        body,
+        body_is_null,
+    }
 }
 
 fn start_native_service_worker_response(
@@ -3194,7 +3208,7 @@ fn service_worker_respond_with_body_settled_for_event(
         }
         let result = match body {
             Ok(ServiceWorkerBodyCompletion::Bytes(body)) => {
-                ServiceWorkerFetchResult::Response(head.with_body(body))
+                ServiceWorkerFetchResult::Response(service_worker_fetch_response_from_materialized(head, body, false))
             }
             Ok(ServiceWorkerBodyCompletion::Streamed(body_len)) => {
                 ServiceWorkerFetchResult::Streamed { head, body_len }
