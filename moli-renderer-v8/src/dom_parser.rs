@@ -380,6 +380,7 @@ pub(crate) fn parse_browsing_context_document_projection_from_source<'s>(
         parsed,
         content_type,
         character_set,
+        true,
     )
 }
 
