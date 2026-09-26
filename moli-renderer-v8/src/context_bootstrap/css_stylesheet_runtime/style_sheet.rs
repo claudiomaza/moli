@@ -643,6 +643,7 @@ fn notify_live_css_style_sheet_change<'s>(
         return;
     };
     unsafe { &mut *host_ptr }.note_owner_live_stylesheet_mutation(owner, stylesheet.id());
+    crate::observer_runtime::queue_style_rendering_update(scope, host_ptr);
 }
 
 fn sync_adopted_style_sheet_installations_for_sheet<'s>(
@@ -677,6 +678,7 @@ fn sync_adopted_style_sheet_installations_for_sheet<'s>(
             host.set_shadow_root_adopted_style_sheet_installations(handle, installations);
         }
     }
+    crate::observer_runtime::queue_style_rendering_update(scope, host_ptr);
 }
 
 pub(crate) fn css_style_sheet_replace_callback<'s>(
@@ -890,6 +892,7 @@ fn notify_css_style_sheet_runtime_state_change<'s>(
     };
     let stylesheet_id = require_css_style_sheet_live_stylesheet(scope, sheet).id();
     unsafe { &mut *host_ptr }.note_owner_live_stylesheet_runtime_state_change(owner, stylesheet_id);
+    crate::observer_runtime::queue_style_rendering_update(scope, host_ptr);
 }
 
 pub(crate) fn css_import_rule_style_sheet_getter_callback<'s>(
