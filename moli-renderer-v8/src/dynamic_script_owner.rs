@@ -1724,6 +1724,7 @@ mod tests {
 
     fn prepared_script(position: usize, mode: ScriptMode) -> PreparedScript {
         PreparedScript {
+            document_referrer_policy: None,
             position,
             node_id: crate::dom::NodeId::new(position + 1),
             kind: match mode {
