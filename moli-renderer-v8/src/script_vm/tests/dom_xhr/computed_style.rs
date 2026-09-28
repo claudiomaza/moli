@@ -88,3 +88,4 @@ mod css_computed_typed_values;
 mod cssom_identity;
 mod css_numeric_parse;
 mod css_numeric_serialization;
+mod css_computed_typed_values;
