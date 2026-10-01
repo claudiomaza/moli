@@ -114,7 +114,7 @@ impl DocumentRuntime {
             targets: &event.path,
             light_tree: None,
         }
-        .dispatch(scope, host_ptr, state, Some(event.event_type))
+        .dispatch(scope, host_ptr, state, Some(&event.event_type))
         .map(|_| ())
     }
 }
