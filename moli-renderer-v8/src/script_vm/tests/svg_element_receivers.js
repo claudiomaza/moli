@@ -17,6 +17,7 @@
     ['radialGradient', 'SVGRadialGradientElement', fields('cx cy r fx fy fr', 'SVGAnimatedLength')],
     ['mask', 'SVGMaskElement', [...fields('x y width height', 'SVGAnimatedLength'), ...fields('maskUnits maskContentUnits', 'SVGAnimatedEnumeration')]],
     ['clipPath', 'SVGClipPathElement', [['clipPathUnits', 'SVGAnimatedEnumeration']]],
+    ['image', 'SVGImageElement', [['preserveAspectRatio', 'SVGAnimatedPreserveAspectRatio']]],
     ['a', 'SVGAElement', [['relList', 'DOMTokenList']]],
   ];
   const methods = [
@@ -154,6 +155,38 @@
               return caught === sentinel && conversions === 1;
             });
           }
+        }
+      }
+    }
+  }
+  if (globalThis.__nativeSvgReceivers) {
+    for (const [tag, name, members] of definitions) {
+      const {target, proxy} = __nativeSvgReceivers[tag];
+      for (const [member, type] of members) {
+        const prefix = 'native-proxy/' + tag + '/' + name + '.' + member;
+        const descriptor = Object.getOwnPropertyDescriptor(globalThis[name].prototype, member);
+        const getter = descriptor.get;
+        check(prefix + '/shared-target-cache-and-realm', () => {
+          const value = invoke(getter, proxy);
+          return value === invoke(getter, target) && Object.getPrototypeOf(value) === child[type].prototype;
+        });
+        let traps = 0;
+        const author = new Proxy(proxy, {get() { traps++; throw 42; }, getPrototypeOf() { traps++; throw 42; }});
+        const revoked = Proxy.revocable(proxy, {}); revoked.revoke();
+        for (const receiver of [author, revoked.proxy, Object.create(proxy)]) {
+          check(prefix + '/reject-layered-author-proxy-' + checks.length,
+            () => throwsTypeError(getter, receiver, globalThis) && traps === 0);
+        }
+        if (member === 'relList') {
+          check(prefix + '/put-forwards', () => {
+            invoke(descriptor.set, proxy, ['noopener']);
+            return target.getAttribute('rel') === 'noopener' && invoke(getter, proxy).value === 'noopener';
+          });
+          check(prefix + '/author-setter-before-conversion', () => {
+            let conversions = 0;
+            return throwsTypeError(descriptor.set, author, globalThis, [{toString() { conversions++; return ''; }}]) &&
+              conversions === 0 && traps === 0 && target.getAttribute('rel') === 'noopener';
+          });
         }
       }
     }
