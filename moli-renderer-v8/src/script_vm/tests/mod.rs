@@ -2678,6 +2678,7 @@ mod window_scroll_methods;
 mod window_sync_method_receivers;
 
 mod svg_legacy_rectangle_contracts;
+mod dom_token_list_utf16;
 mod rectangle_receivers;
 mod svg_transform_lists;
 mod svg_value_lists;
