@@ -47,6 +47,12 @@ enum ElementCreationSource {
     Parser,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AttributeMutationSource {
+    Script,
+    Parser,
+}
+
 fn initial_custom_element_state_for_identity(
     namespace: &str,
     local_name: &str,
@@ -1717,6 +1723,7 @@ impl Element {
         attribute_name: &str,
         attribute_value: Option<&str>,
         previous_input_type: InputType,
+        source: AttributeMutationSource,
         presence_changed: bool,
     ) {
         if !attribute_namespace.is_empty()
@@ -1726,8 +1733,11 @@ impl Element {
         }
         let is_html_input =
             self.namespace() == "http://www.w3.org/1999/xhtml" && self.local_name() == "input";
+        // Parser tokens define the initial attributes together. Only a script
+        // type change reflects an existing live value back into the attribute.
         if is_html_input
             && attribute_name == "type"
+            && source == AttributeMutationSource::Script
             && let Some(value) =
                 self.input_type_change_value_attribute(previous_input_type, self.input_type())
         {
@@ -1808,18 +1818,50 @@ impl Element {
         prefix: Option<String>,
         value: String,
     ) -> bool {
+        self.set_attribute_with_source(
+            local_name,
+            namespace,
+            prefix,
+            value,
+            AttributeMutationSource::Script,
+        )
+    }
+
+    pub(crate) fn set_attribute_from_parser(
+        &mut self,
+        local_name: String,
+        namespace: String,
+        prefix: Option<String>,
+        value: String,
+    ) -> bool {
+        self.set_attribute_with_source(
+            local_name,
+            namespace,
+            prefix,
+            value,
+            AttributeMutationSource::Parser,
+        )
+    }
+
+    fn set_attribute_with_source(
+        &mut self,
+        local_name: String,
+        namespace: String,
+        prefix: Option<String>,
+        value: String,
+        source: AttributeMutationSource,
+    ) -> bool {
         let previous_input_type = self.input_type();
         self.synchronize_attribute_state_before_change(&namespace, &local_name, Some(&value));
         let next_value = value.clone();
-        if let Some(index) = self
-            .attributes
-            .iter()
-            .position(|attribute| attribute.name_matches(&local_name))
-        {
-            // `set_attribute()` models qualified-name updates (`setAttribute()` and clone/parser
-            // insertion paths). Once an attribute is matched by its existing qualified name, we
-            // preserve its current namespace/prefix and only update the value. Callers that need
-            // namespace/local-name replacement semantics must go through `set_attribute_ns()`.
+        let index = self.attributes.iter().position(|attribute| match source {
+            AttributeMutationSource::Script => attribute.name_matches(&local_name),
+            AttributeMutationSource::Parser => {
+                attribute.namespace() == namespace && attribute.local_name() == local_name
+            }
+        });
+        if let Some(index) = index {
+            // An existing attribute retains its namespace and qualified name.
             if self.attributes[index].value() == value
                 && self
                     .rare_data
@@ -1840,6 +1882,7 @@ impl Element {
                 attribute_local_name.as_ref(),
                 Some(&next_value),
                 previous_input_type,
+                source,
                 false,
             );
             return true;
@@ -1856,6 +1899,7 @@ impl Element {
             attribute_local_name.as_ref(),
             Some(&next_value),
             previous_input_type,
+            source,
             true,
         );
         true
@@ -1899,6 +1943,7 @@ impl Element {
                 attribute_local_name.as_ref(),
                 Some(&next_value),
                 previous_input_type,
+                AttributeMutationSource::Script,
                 false,
             );
             return true;
@@ -1921,6 +1966,7 @@ impl Element {
             attribute_local_name.as_ref(),
             Some(&next_value),
             previous_input_type,
+            AttributeMutationSource::Script,
             true,
         );
         true
@@ -1996,6 +2042,7 @@ impl Element {
                 &local_name,
                 Some(&next_value),
                 previous_input_type,
+                AttributeMutationSource::Script,
                 false,
             );
             return true;
@@ -2017,6 +2064,7 @@ impl Element {
             attribute_local_name.as_ref(),
             Some(&next_value),
             previous_input_type,
+            AttributeMutationSource::Script,
             true,
         );
         true
@@ -2040,6 +2088,7 @@ impl Element {
             attribute.local_name.as_ref(),
             None,
             previous_input_type,
+            AttributeMutationSource::Script,
             true,
         );
     }
