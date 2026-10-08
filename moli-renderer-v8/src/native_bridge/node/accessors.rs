@@ -60,7 +60,7 @@ pub(super) fn node_node_value_getter_function<'s>(
     let value = match node {
         NativeNodeReference::Attr(attr) => {
             let value = attr.value(scope);
-            v8_string_from_utf16_units(scope, &value.utf16_units())
+            crate::util::v8_string_from_dom_string_value(scope, &value)
         }
         NativeNodeReference::Tree { node, .. } => {
             let runtime = unsafe { &*node.runtime_ptr };
@@ -81,7 +81,7 @@ fn character_data_string<'s>(
     node: &Node,
 ) -> Option<v8::Local<'s, v8::String>> {
     let value = node.character_data_value()?;
-    v8_string_from_utf16_units(scope, &value.utf16_units())
+    crate::util::v8_string_from_dom_string_value(scope, value)
 }
 
 #[derive(Clone, Copy)]
@@ -374,7 +374,7 @@ pub(in crate::native_bridge) fn node_text_content_getter_function<'s>(
     let value = match node {
         NativeNodeReference::Attr(attr) => {
             let value = attr.value(scope);
-            v8_string_from_utf16_units(scope, &value.utf16_units())
+            crate::util::v8_string_from_dom_string_value(scope, &value)
         }
         NativeNodeReference::Tree { node, .. } => {
             let runtime = unsafe { &*node.runtime_ptr };
