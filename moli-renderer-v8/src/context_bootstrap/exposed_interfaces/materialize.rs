@@ -379,6 +379,7 @@ fn finish_materialized_interface<'s>(
         | ConstructorKind::VideoDecoder
         | ConstructorKind::VideoEncoder
         | ConstructorKind::VideoColorSpace
+        | ConstructorKind::MediaRecorder
         | ConstructorKind::RtcIceCandidate
         | ConstructorKind::RtcSessionDescription
         | ConstructorKind::RtcError
