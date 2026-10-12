@@ -2417,6 +2417,7 @@ mod document_location_materialization;
 mod document_shadow_handler_receivers;
 mod document_svg_root;
 mod image_bitmap_tasks;
+mod image_data_native;
 mod payment_request;
 mod reporting_observer;
 mod payment_events;
