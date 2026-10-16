@@ -2751,6 +2751,7 @@ mod svg_value_lists;
 
 mod indexed_db_prototype_handlers;
 mod path2d_native;
+mod vtt_cue_api;
 
 mod beacon_receiver_owner;
 
