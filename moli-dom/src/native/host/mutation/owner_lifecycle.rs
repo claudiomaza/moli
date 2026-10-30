@@ -678,7 +678,7 @@ impl NativeDom {
             // Deliver metadata after installing its actual Document ancestry,
             // including windowless documents whose connected flag is false.
             if matches!(
-                traversal.registry_mutation,
+                registry_mutation,
                 StylesheetCandidateRegistryMutation::Register
             ) && self.is_html_element_named(handle, "meta")
             {
