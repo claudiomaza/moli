@@ -6202,6 +6202,7 @@ dependencies = [
  "precomputed-hash",
  "rcgen",
  "read-fonts 0.41.0",
+ "regex",
  "rusqlite",
  "selectors",
  "serde",
