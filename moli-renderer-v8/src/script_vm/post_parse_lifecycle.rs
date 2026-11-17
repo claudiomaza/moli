@@ -2475,7 +2475,7 @@ impl ScriptVm {
                     )
                     .is_ok()
                 } else {
-                    !head.url_list().has_cross_origin_url(origin)
+                    web_security_disabled || !head.url_list().has_cross_origin_url(origin)
                 };
                 cors_readable
                     && head
@@ -2507,7 +2507,7 @@ impl ScriptVm {
                         .or_else(|| {
                             readable.then(|| moli_fetch_types::FetchResponseType::Basic.into())
                         });
-                    timing.completed(
+                    timing.completed_for_request(
                         &request_url,
                         origin,
                         if readable {
@@ -2518,6 +2518,7 @@ impl ScriptVm {
                         head,
                         response.body_bytes().len(),
                         filter.as_ref(),
+                        web_security_disabled,
                     )
                 }
                 _ => timing.failed(&request_url),
