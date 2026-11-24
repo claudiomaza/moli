@@ -138,7 +138,7 @@ struct WindowEarlyTemplateMethodsDeclaration {
     #[webapi(
         method,
         length = 0,
-        callback = window_const_false_callback,
+        callback = window_find_callback,
         access_policy = require_same_origin_window_receiver
     )]
     find: (),
