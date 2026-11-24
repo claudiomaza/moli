@@ -561,13 +561,7 @@ pub(super) fn event_target_dispatch_event_callback<'s>(
     let legacy_click_activation = click_activation.and_then(|(activation, _)| {
         prepare_legacy_activation_for_dispatched_click(scope, host_ptr, activation)
     });
-    match host.dispatch_public_event_with_state(
-        scope,
-        host_ptr,
-        target,
-        state,
-        Some(&event_type),
-    ) {
+    match host.dispatch_public_event_with_state(scope, host_ptr, target, state, Some(&event_type)) {
         Ok(dispatch) => {
             let return_value = dispatch.dispatch_event_return_value();
             if let Some(event_type) = event_type.as_str() {
