@@ -1644,7 +1644,6 @@ css/mediaqueries/overflow-media-features.html
 css/mediaqueries/test_media_queries.html
 css/selectors/focus-visible-020.html
 css/selectors/media/sound-state.html
-css/selectors/selectors-4/lang-singleton-subtag-matching.html
 css/selectors/webkit-pseudo-element.html
 custom-elements/registries/scoped-registry-define-upgrade-criteria.html
 custom-elements/upgrading/upgrade-custom-element-error-event.html
