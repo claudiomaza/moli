@@ -1235,7 +1235,6 @@ css/css-mixins/mixin-parameters.html
 css/css-mixins/mixin-parsing.html
 css/css-mixins/mixin-shadow-dom.html
 css/css-properties-values-api/at-property-animation.html
-css/css-properties-values-api/at-property-shadow.html
 css/css-properties-values-api/at-property-typedom.html
 css/css-properties-values-api/at-property-viewport-units-dynamic.html
 css/css-properties-values-api/initial-value-unit-arithmetic.html
