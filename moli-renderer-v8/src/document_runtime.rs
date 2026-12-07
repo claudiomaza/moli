@@ -921,7 +921,8 @@ impl LiveRuntimeDomHost {
             })
     }
 
-    fn from_dom_host(dom_host: DomHost) -> Self {
+    fn from_dom_host(mut dom_host: DomHost) -> Self {
+        dom_host.record_dialog_opening_changes();
         Self {
             dom_host,
             media: Default::default(),
