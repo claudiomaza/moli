@@ -55,12 +55,8 @@ css/css-color/parsing/color-computed-hsl.html
 css/css-color/parsing/color-invalid-color-mix-function.html
 css/css-color/parsing/color-valid-color-function.html
 css/css-color/parsing/color-valid-color-layers-function.html
-css/css-color/parsing/color-valid-color-mix-function.html
 css/css-color/parsing/color-valid-contrast-color-function.html
-css/css-color/parsing/color-valid-hsl.html
-css/css-color/parsing/color-valid-hwb.html
 css/css-color/parsing/color-valid-lab.html
-css/css-color/parsing/color-valid-rgb.html
 css/css-color/parsing/opacity-valid.html
 css/css-conditional/container-queries/container-computed.html
 css/css-conditional/container-queries/container-ident-function.html
@@ -1429,9 +1425,7 @@ css/css-syntax/charset/page-windows-1251-css-http-windows-1250-at-charset-window
 css/css-syntax/charset/page-windows-1251-css-no-decl.html
 css/css-syntax/charset/page-windows-1251-css-utf8-bom.html
 css/css-syntax/charset/page-windows-1252-http-windows-1251-css-utf8-bom.html
-css/css-syntax/escaped-eof.html
 css/css-syntax/non-ascii-codepoints.html
-css/css-syntax/serialize-consecutive-tokens.html
 css/css-text-decor/animations/text-decoration-thickness-interpolation.html
 css/css-text-decor/animations/text-underline-offset-interpolation.html
 css/css-transitions/parsing/transition-timing-function-valid.html

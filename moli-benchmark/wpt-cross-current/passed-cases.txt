@@ -956,7 +956,11 @@ css/css-color/parsing/color-invalid-relative-color.html
 css/css-color/parsing/color-invalid-rgb.html
 css/css-color/parsing/color-invalid.html
 css/css-color/parsing/color-mix-out-of-gamut.html
+css/css-color/parsing/color-valid-color-mix-function.html
+css/css-color/parsing/color-valid-hsl.html
+css/css-color/parsing/color-valid-hwb.html
 css/css-color/parsing/color-valid-relative-color.html
+css/css-color/parsing/color-valid-rgb.html
 css/css-color/parsing/color-valid-system-color.html
 css/css-color/parsing/color-valid.html
 css/css-color/parsing/contrast-color-function-calc-container.html
@@ -3761,10 +3765,12 @@ css/css-syntax/charset/page-windows-1251-css-at-charset-utf16be.html
 css/css-syntax/custom-property-rule-ambiguity.html
 css/css-syntax/decimal-points-in-numbers.html
 css/css-syntax/declarations-trim-whitespace.html
+css/css-syntax/escaped-eof.html
 css/css-syntax/ident-three-code-points.html
 css/css-syntax/inclusive-ranges.html
 css/css-syntax/input-preprocessing.html
 css/css-syntax/invalid-nested-rules.html
+css/css-syntax/serialize-consecutive-tokens.html
 css/css-syntax/serialize-escape-identifiers.html
 css/css-syntax/trailing-braces.html
 css/css-syntax/unclosed-constructs.html
