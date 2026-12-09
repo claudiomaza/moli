@@ -513,9 +513,9 @@ impl OfflineRenderSession {
 
 #[derive(Default)]
 struct RenderNodes<'s> {
-    waves: HashMap<v8::Local<'s, v8::Object>, Arc<dsp::PeriodicWave>>,
     objects: Vec<v8::Local<'s, v8::Object>>,
     ids: HashMap<v8::Local<'s, v8::Object>, usize>,
+    waves: HashMap<v8::Local<'s, v8::Object>, Arc<dsp::PeriodicWave>>,
 }
 
 impl<'s> RenderNodes<'s> {
@@ -871,9 +871,7 @@ fn processor<'s>(
     if get_private_value(scope, node, analyser::FFT_SIZE).is_some() {
         return Ok(dsp::Processor::Analyser);
     }
-    Ok(dsp::Processor::Unsupported {
-        generates_signal: false,
-    })
+    Ok(dsp::Processor::Unsupported)
 }
 
 fn stage_parameters<'s, const N: usize>(
