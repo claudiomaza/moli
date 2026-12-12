@@ -1590,8 +1590,6 @@ css/cssom/serialize-values.html
 css/fill-stroke/inheritance.html
 css/mediaqueries/display-mode.html
 css/mediaqueries/inverted-colors.html
-css/mediaqueries/overflow-media-features.html
-css/mediaqueries/test_media_queries.html
 css/selectors/focus-visible-020.html
 css/selectors/media/sound-state.html
 css/selectors/selectors-4/lang-singleton-subtag-matching.html
