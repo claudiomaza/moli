@@ -1208,7 +1208,6 @@ css/css-mixins/dashed-function-cycles.html
 css/css-mixins/dashed-function-eval.html
 css/css-mixins/dashed-function-parsing.html
 css/css-mixins/dashed-function-standard-property.html
-css/css-mixins/function-attr.html
 css/css-mixins/function-conditionals.html
 css/css-mixins/function-container-style.html
 css/css-mixins/function-media-dynamic.html

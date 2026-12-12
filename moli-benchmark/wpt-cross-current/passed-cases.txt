@@ -3144,6 +3144,7 @@ css/css-link-params/link-parameters-computed.html
 css/css-link-params/link-parameters-invalid.html
 css/css-link-params/link-parameters-valid.html
 css/css-mixins/apply-top-level.html
+css/css-mixins/function-attr.html
 css/css-mixins/function-container-dynamic.html
 css/css-mixins/function-container-self.html
 css/css-mixins/function-in-media.html
