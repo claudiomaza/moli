@@ -1588,7 +1588,6 @@ css/cssom/font-variant-shorthand-serialization.html
 css/cssom/idlharness.html
 css/cssom/serialize-values.html
 css/fill-stroke/inheritance.html
-css/mediaqueries/display-mode.html
 css/selectors/focus-visible-020.html
 css/selectors/media/sound-state.html
 css/selectors/selectors-4/lang-singleton-subtag-matching.html
