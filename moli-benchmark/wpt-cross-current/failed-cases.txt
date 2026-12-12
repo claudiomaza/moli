@@ -1588,7 +1588,6 @@ css/cssom/serialize-values.html
 css/fill-stroke/inheritance.html
 css/selectors/focus-visible-020.html
 css/selectors/selectors-4/lang-singleton-subtag-matching.html
-css/selectors/webkit-pseudo-element.html
 density-size-correction/density-corrected-image-in-canvas.html
 document-policy/reporting/sync-xhr-reporting.html
 document-policy/required-policy/required-document-policy-nested.html
