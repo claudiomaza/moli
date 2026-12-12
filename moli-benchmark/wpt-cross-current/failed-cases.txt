@@ -1186,7 +1186,6 @@ css/css-mixins/dashed-function-parsing.html
 css/css-mixins/function-attr.html
 css/css-mixins/function-conditionals.html
 css/css-mixins/local-attr-substitution.html
-css/css-mixins/local-if-substitution.html
 css/css-mixins/mixin-basic.html
 css/css-mixins/mixin-conditionals.html
 css/css-mixins/mixin-cross-stylesheet.html
