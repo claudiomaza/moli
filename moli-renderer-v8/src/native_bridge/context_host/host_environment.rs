@@ -2764,6 +2764,7 @@ impl PageScriptHost {
         value: impl Into<moli_dom::native::DomStringValue>,
         replaced: Option<std::ops::Range<u32>>,
     ) -> bool {
+        self.clear_text_control_history(handle);
         let old_state = self.retained_current_element_state(handle);
         let container_old_states = self.retained_old_states_for_validity_container_change(handle);
         let changed =
@@ -2782,6 +2783,7 @@ impl PageScriptHost {
         value: impl Into<moli_dom::native::DomStringValue>,
         dirty: bool,
     ) -> bool {
+        self.clear_text_control_history(handle);
         let old_state = self.retained_current_element_state(handle);
         let container_old_states = self.retained_old_states_for_validity_container_change(handle);
         let changed = unsafe {
