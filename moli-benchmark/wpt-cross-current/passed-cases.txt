@@ -3987,6 +3987,7 @@ css/css-typed-om/the-stylepropertymap/properties/background-image.html
 css/css-typed-om/the-stylepropertymap/properties/background-origin.html
 css/css-typed-om/the-stylepropertymap/properties/background-repeat.html
 css/css-typed-om/the-stylepropertymap/properties/background-size.html
+css/css-typed-om/the-stylepropertymap/properties/background.html
 css/css-typed-om/the-stylepropertymap/properties/baseline-shift.html
 css/css-typed-om/the-stylepropertymap/properties/block-size.html
 css/css-typed-om/the-stylepropertymap/properties/border-collapse.html
@@ -3996,6 +3997,7 @@ css/css-typed-om/the-stylepropertymap/properties/border-image-repeat.html
 css/css-typed-om/the-stylepropertymap/properties/border-image-slice.html
 css/css-typed-om/the-stylepropertymap/properties/border-image-source.html
 css/css-typed-om/the-stylepropertymap/properties/border-image-width.html
+css/css-typed-om/the-stylepropertymap/properties/border-radius.html
 css/css-typed-om/the-stylepropertymap/properties/border-style.html
 css/css-typed-om/the-stylepropertymap/properties/border-width.html
 css/css-typed-om/the-stylepropertymap/properties/bottom.html
@@ -4083,6 +4085,7 @@ css/css-typed-om/the-stylepropertymap/properties/line-height.html
 css/css-typed-om/the-stylepropertymap/properties/list-style-image.html
 css/css-typed-om/the-stylepropertymap/properties/list-style-position.html
 css/css-typed-om/the-stylepropertymap/properties/list-style-type.html
+css/css-typed-om/the-stylepropertymap/properties/margin.html
 css/css-typed-om/the-stylepropertymap/properties/marker.html
 css/css-typed-om/the-stylepropertymap/properties/mask-image.html
 css/css-typed-om/the-stylepropertymap/properties/mask-type.html
@@ -4159,6 +4162,7 @@ css/css-typed-om/the-stylepropertymap/properties/transition-timing-function.html
 css/css-typed-om/the-stylepropertymap/properties/unicode-bidi.html
 css/css-typed-om/the-stylepropertymap/properties/user-select.html
 css/css-typed-om/the-stylepropertymap/properties/vector-effect.html
+css/css-typed-om/the-stylepropertymap/properties/vertical-align.html
 css/css-typed-om/the-stylepropertymap/properties/visibility.html
 css/css-typed-om/the-stylepropertymap/properties/widows.html
 css/css-typed-om/the-stylepropertymap/properties/width.html

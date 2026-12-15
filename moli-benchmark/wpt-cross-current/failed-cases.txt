@@ -1399,8 +1399,6 @@ css/css-typed-om/the-stylepropertymap/properties/accent-color.html
 css/css-typed-om/the-stylepropertymap/properties/alignment-baseline.html
 css/css-typed-om/the-stylepropertymap/properties/all.html
 css/css-typed-om/the-stylepropertymap/properties/background-position.html
-css/css-typed-om/the-stylepropertymap/properties/background.html
-css/css-typed-om/the-stylepropertymap/properties/border-radius.html
 css/css-typed-om/the-stylepropertymap/properties/break.html
 css/css-typed-om/the-stylepropertymap/properties/clip-path.html
 css/css-typed-om/the-stylepropertymap/properties/column-rule-width.html
@@ -1410,7 +1408,6 @@ css/css-typed-om/the-stylepropertymap/properties/font-palette.html
 css/css-typed-om/the-stylepropertymap/properties/font-presentation.html
 css/css-typed-om/the-stylepropertymap/properties/image-rendering.html
 css/css-typed-om/the-stylepropertymap/properties/logical.html
-css/css-typed-om/the-stylepropertymap/properties/margin.html
 css/css-typed-om/the-stylepropertymap/properties/object-position.html
 css/css-typed-om/the-stylepropertymap/properties/offset-anchor.html
 css/css-typed-om/the-stylepropertymap/properties/offset-position.html
@@ -1432,7 +1429,6 @@ css/css-typed-om/the-stylepropertymap/properties/text-size-adjust.html
 css/css-typed-om/the-stylepropertymap/properties/transform-style.html
 css/css-typed-om/the-stylepropertymap/properties/transition-property.html
 css/css-typed-om/the-stylepropertymap/properties/transition.html
-css/css-typed-om/the-stylepropertymap/properties/vertical-align.html
 css/css-typed-om/the-stylepropertymap/properties/white-space.html
 css/css-typed-om/the-stylepropertymap/properties/word-wrap.html
 css/css-values/attr-all-types.html
