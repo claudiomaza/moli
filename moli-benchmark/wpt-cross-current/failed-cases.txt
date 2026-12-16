@@ -1399,7 +1399,6 @@ css/css-typed-om/the-stylepropertymap/properties/accent-color.html
 css/css-typed-om/the-stylepropertymap/properties/alignment-baseline.html
 css/css-typed-om/the-stylepropertymap/properties/all.html
 css/css-typed-om/the-stylepropertymap/properties/background-position.html
-css/css-typed-om/the-stylepropertymap/properties/break.html
 css/css-typed-om/the-stylepropertymap/properties/clip-path.html
 css/css-typed-om/the-stylepropertymap/properties/column-rule-width.html
 css/css-typed-om/the-stylepropertymap/properties/fill-color.html
