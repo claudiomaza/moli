@@ -1402,7 +1402,6 @@ css/css-typed-om/the-stylepropertymap/properties/fill-color.html
 css/css-typed-om/the-stylepropertymap/properties/fill.html
 css/css-typed-om/the-stylepropertymap/properties/font-palette.html
 css/css-typed-om/the-stylepropertymap/properties/font-presentation.html
-css/css-typed-om/the-stylepropertymap/properties/image-rendering.html
 css/css-typed-om/the-stylepropertymap/properties/logical.html
 css/css-typed-om/the-stylepropertymap/properties/object-position.html
 css/css-typed-om/the-stylepropertymap/properties/offset-anchor.html
