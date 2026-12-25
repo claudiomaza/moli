@@ -508,6 +508,38 @@ fn dialog_close_command_keeps_the_result_of_a_reentrant_close() {
 }
 
 #[test]
+fn dialog_close_methods_have_no_required_arguments_and_accept_an_optional_return_value() {
+    let mut vm = new_parsed_test_vm(
+        "https://dialog-close-arguments.test/",
+        "<!doctype html><body><dialog></dialog>",
+    );
+    let result = vm
+        .eval(
+            r#"
+(() => {
+  const dialog = document.querySelector('dialog');
+  return JSON.stringify(['close', 'requestClose'].map(method => {
+    const values = [dialog[method].length];
+    for (const args of [[], [undefined], [null], [''], ['result']]) {
+      dialog.returnValue = 'initial';
+      dialog.show();
+      dialog[method](...args);
+      if (dialog.open) throw new Error(method + ' left the dialog open');
+      values.push(dialog.returnValue);
+    }
+    return values;
+  }));
+})()
+"#,
+        )
+        .expect("close a dialog with omitted and explicit return values");
+    assert_eq!(
+        result,
+        r#"[[0,"initial","initial","null","","result"],[0,"initial","initial","null","","result"]]"#
+    );
+}
+
+#[test]
 fn dialog_submission_uses_the_html_submitter_value_and_preserves_a_missing_result() {
     let mut vm = new_storage_html_test_vm(
         "https://dialog-submission-uses-the-html-submitter-value-and-preserves-a-missing-result.test/",
