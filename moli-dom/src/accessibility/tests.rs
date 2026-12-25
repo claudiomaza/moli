@@ -851,4 +851,5 @@ mod focusgroup;
 mod host_names;
 mod images;
 mod landmarks;
+mod menu;
 mod native_roles;
