@@ -87,20 +87,12 @@ pub fn coordinates<'s>(
     scope: &mut v8::PinScope<'s, '_>,
     args: &v8::FunctionCallbackArguments<'s>,
 ) -> Option<ScrollCoordinates> {
-    // The legacy scroll bindings silently cancel failed argument conversion.
-    // Keep the catch here so native layout failures remain visible to callers.
-    let try_catch = std::pin::pin!(v8::TryCatch::new(scope));
-    let mut scope = try_catch.init();
-    let parsed = try_coordinates(&mut scope, args);
-    if scope.has_caught() {
-        scope.reset();
-        return None;
-    }
-    parsed.ok()
+    try_coordinates(scope, args)
+        .map_err(|error| webidl::throw_error(scope, &error))
+        .ok()
 }
 
 /// Convert shared ScrollToOptions without consuming a pending exception.
-/// Window promise bindings propagate conversion failures in the callee realm.
 pub fn try_coordinates<'s>(
     scope: &mut v8::PinScope<'s, '_>,
     args: &v8::FunctionCallbackArguments<'s>,
