@@ -1522,8 +1522,6 @@ css/cssom-view/window-scroll-arguments.html
 css/cssom-view/window-scroll-promise-interruption.html
 css/cssom-view/window-scroll-promises.html
 css/cssom/flex-serialization.html
-css/cssom/font-family-serialization-001.html
-css/cssom/font-variant-shorthand-serialization.html
 css/cssom/idlharness.html
 css/cssom/serialize-values.html
 css/fill-stroke/inheritance.html

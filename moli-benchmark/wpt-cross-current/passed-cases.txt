@@ -4672,7 +4672,9 @@ css/cssom/cssstyledeclaration-setter-logical.html
 css/cssom/declaration-block-all-crash.html
 css/cssom/delete-namespace-rule-when-child-rule-exists.html
 css/cssom/escape.html
+css/cssom/font-family-serialization-001.html
 css/cssom/font-shorthand-serialization.html
+css/cssom/font-variant-shorthand-serialization.html
 css/cssom/getComputedStyle-animations-replaced-into-ib-split.html
 css/cssom/getComputedStyle-detached-subtree.html
 css/cssom/getComputedStyle-display-none-001.html
