@@ -96,13 +96,6 @@ const DIRECT_V8_CALL_ALLOWLIST: &[AllowedDirectCallFile] = &[
         DirectCallOwner::JavaScriptEntryPoint,
     ),
     // Browser-created functions, Promise capabilities, and algorithm steps.
-    // Only native-marked algorithms use this direct call to propagate iterator
-    // close errors. Author observers/teardowns still use typed Web IDL callbacks.
-    allowed(
-        "abort_signal_route.rs",
-        1,
-        DirectCallOwner::BrowserAlgorithm,
-    ),
     // Animation Promise settlement now uses native PromiseResolver handles;
     // it no longer calls a retained JavaScript resolver function.
     allowed(
