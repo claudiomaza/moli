@@ -1396,10 +1396,7 @@ css/css-typed-om/the-stylepropertymap/properties/overflow-clip-margin.html
 css/css-typed-om/the-stylepropertymap/properties/overflow-wrap.html
 css/css-typed-om/the-stylepropertymap/properties/perspective-origin.html
 css/css-typed-om/the-stylepropertymap/properties/scroll-snap-align.html
-css/css-typed-om/the-stylepropertymap/properties/stroke-dasharray.html
-css/css-typed-om/the-stylepropertymap/properties/stroke-dashoffset.html
 css/css-typed-om/the-stylepropertymap/properties/stroke-linejoin.html
-css/css-typed-om/the-stylepropertymap/properties/stroke-width.html
 css/css-typed-om/the-stylepropertymap/properties/stroke.html
 css/css-typed-om/the-stylepropertymap/properties/text-combine-upright.html
 css/css-typed-om/the-stylepropertymap/properties/text-decoration-skip.html

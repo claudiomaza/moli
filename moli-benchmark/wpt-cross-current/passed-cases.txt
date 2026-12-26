@@ -4149,9 +4149,12 @@ css/css-typed-om/the-stylepropertymap/properties/shape-rendering.html
 css/css-typed-om/the-stylepropertymap/properties/speak.html
 css/css-typed-om/the-stylepropertymap/properties/stop-color.html
 css/css-typed-om/the-stylepropertymap/properties/stop-opacity.html
+css/css-typed-om/the-stylepropertymap/properties/stroke-dasharray.html
+css/css-typed-om/the-stylepropertymap/properties/stroke-dashoffset.html
 css/css-typed-om/the-stylepropertymap/properties/stroke-linecap.html
 css/css-typed-om/the-stylepropertymap/properties/stroke-miterlimit.html
 css/css-typed-om/the-stylepropertymap/properties/stroke-opacity.html
+css/css-typed-om/the-stylepropertymap/properties/stroke-width.html
 css/css-typed-om/the-stylepropertymap/properties/tab-size.html
 css/css-typed-om/the-stylepropertymap/properties/table-layout.html
 css/css-typed-om/the-stylepropertymap/properties/text-align-last.html
