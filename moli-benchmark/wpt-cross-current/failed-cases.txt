@@ -2010,7 +2010,6 @@ trusted-types/trusted-types-svg-script-set-href.html
 url/a-element.html?exclude=(file|javascript|mailto)
 viewport/viewport-segments.html
 wasm/core/memory64/table64.wast.js.html
-wasm/jsapi/proto-from-ctor-realm.html
 webcodecs/videoFrame-canvasImageSource.html
 webidl/ecmascript-binding/constructors.html
 webrtc-priority/RTCPeerConnection-ondatachannel.html
