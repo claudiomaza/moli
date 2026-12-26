@@ -29,11 +29,7 @@ fetch/api/abort/serviceworker-intercepted.https.html
 fetch/security/dangling-markup/option.html
 focus/hasfocus-different-site.html
 focus/hasfocus-same-site.html
-html/browsers/browsing-the-web/history-traversal/pageswap/pageswap-push-navigation.html
 html/browsers/browsing-the-web/history-traversal/pageswap/pageswap-push-with-redirect.html
-html/browsers/browsing-the-web/history-traversal/pageswap/pageswap-reload-navigation.html
-html/browsers/browsing-the-web/history-traversal/pageswap/pageswap-replace-navigation.html
-html/browsers/browsing-the-web/history-traversal/persisted-user-state-restoration/resume-timer-on-history-back.html
 html/browsers/browsing-the-web/navigating-across-documents/009.html
 html/browsers/browsing-the-web/navigating-across-documents/replace-before-load/form-submit-popup.html
 html/browsers/browsing-the-web/unloading-documents/prompt-and-unload-script-closeable.html
