@@ -468,7 +468,7 @@ pub(crate) fn browsing_context_document_uses_xml_parser(
     path.ends_with(".xml") || path.ends_with(".xhtml") || path.ends_with(".svg")
 }
 
-fn dom_parser_foreign_wrapper_for_live_object<'s>(
+pub(crate) fn dom_parser_foreign_wrapper_for_live_object<'s>(
     scope: &mut v8::PinScope<'s, '_>,
     object: v8::Local<'s, v8::Object>,
 ) -> Option<v8::Local<'s, v8::Object>> {
