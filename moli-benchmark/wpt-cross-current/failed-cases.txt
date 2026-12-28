@@ -1676,12 +1676,6 @@ html/browsers/browsing-the-web/history-traversal/persisted-user-state-restoratio
 html/browsers/browsing-the-web/history-traversal/persisted-user-state-restoration/scroll-restoration-fragment-scrolling-samedoc.html
 html/browsers/browsing-the-web/navigating-across-documents/012.html
 html/browsers/browsing-the-web/navigating-across-documents/abort-document-load.html
-html/browsers/browsing-the-web/navigating-across-documents/initial-empty-document/iframe-src-204-fragment.html
-html/browsers/browsing-the-web/navigating-across-documents/initial-empty-document/iframe-src-204-pushState-replaceState.html
-html/browsers/browsing-the-web/navigating-across-documents/initial-empty-document/initial-content-replacement.html
-html/browsers/browsing-the-web/navigating-across-documents/initial-empty-document/load-event-iframe-element.html
-html/browsers/browsing-the-web/navigating-across-documents/initial-empty-document/load-pageshow-events-iframe-contentWindow.html
-html/browsers/browsing-the-web/navigating-across-documents/initial-empty-document/window-open-204-pushState-replaceState.html
 html/browsers/browsing-the-web/navigating-across-documents/multiple-globals/context-for-location-assign.html
 html/browsers/browsing-the-web/navigating-across-documents/multiple-globals/context-for-location-href.html
 html/browsers/browsing-the-web/navigating-across-documents/multiple-globals/context-for-location.html
