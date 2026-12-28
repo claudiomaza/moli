@@ -57,11 +57,8 @@ scroll-to-text-fragment/find-range-from-text-directive-no-reveal.html
 selection/crashtests/selectall-and-find-svg-text-on-selectstart.html
 service-workers/cache-storage/crashtests/cache-response-clone.https.html
 service-workers/service-worker/client-url-creation-url.https.html
-service-workers/service-worker/clients-get-client-types.https.html
 service-workers/service-worker/clients-get-cross-origin.https.html
-service-workers/service-worker/clients-get.https.html
 service-workers/service-worker/clients-matchall-frozen.https.html
-service-workers/service-worker/clients-matchall-on-evaluation.https.html
 service-workers/service-worker/embed-and-object-are-not-intercepted.https.html
 service-workers/service-worker/fetch-request-css-images.https.html
 service-workers/service-worker/fetch-request-resources.https.html
