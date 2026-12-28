@@ -1913,6 +1913,19 @@ impl MetaCspProcessing {
         if node.owner_document() != Some(document) || !element.is_meta_csp_candidate() {
             return;
         }
+        // Delivery is scoped to the owning document's head. A disconnected
+        // head, the body or a shadow tree cannot consume the element's turn.
+        let Some(mut current) = dom.dom().node_ref(handle) else {
+            return;
+        };
+        let mut in_head = false;
+        while let Some(parent) = current.parent() {
+            in_head |= parent.value().is_html_element_named("head");
+            current = parent;
+        }
+        if !in_head || current.id() != document || !current.value().is_document() {
+            return;
+        }
         // A bypassed or empty policy still consumes this element's delivery.
         if !self.processed.insert(handle) || bypass {
             return;
@@ -2611,7 +2624,11 @@ mod tests {
         let next = host.create_element("meta");
         assert!(host.set_attribute(next, "http-equiv", "Content-Security-Policy"));
         assert!(host.set_attribute(next, "content", "style-src 'self'"));
-        assert!(host.append_child(other, next));
+        let html = host.create_element("html");
+        let head = host.create_element("head");
+        assert!(host.append_child(other, html));
+        assert!(host.append_child(html, head));
+        assert!(host.append_child(head, next));
         assert_eq!(
             runtime
                 .meta_content_security_policies_for_document(other)
@@ -2621,7 +2638,8 @@ mod tests {
         assert_eq!(check(&runtime).len(), 1);
         assert_eq!(scans(&runtime), 2);
 
-        assert!(runtime.dom_host_mut().append_child(body, next));
+        let head = runtime.dom_host().document_head_handle().unwrap();
+        assert!(runtime.dom_host_mut().append_child(head, next));
         let violations = check(&runtime);
         assert_eq!(violations.len(), 2);
         assert_eq!(violations[1].original_policy, "style-src 'self'");
@@ -2649,6 +2667,48 @@ mod tests {
         assert_eq!(delivered.len(), 1);
         assert_eq!(delivered[0].as_str(), "style-src 'self'");
         assert_eq!(runtime.meta_csp_processing.borrow()[&document].scans, 2);
+    }
+
+    #[test]
+    fn meta_policy_is_first_delivered_under_a_document_head() {
+        let mut runtime = runtime_for_html("<!doctype html><head></head><body></body>");
+        let document = runtime.document_handle();
+        let head = runtime.dom_host().document_head_handle().unwrap();
+        let body = runtime.dom_host().document_body_handle().unwrap();
+        let detached = runtime.dom_host_mut().create_element("head");
+        let meta = runtime.dom_host_mut().create_element("meta");
+        assert!(runtime.dom_host_mut().set_attribute(
+            meta,
+            "http-equiv",
+            "Content-Security-Policy"
+        ));
+        assert!(
+            runtime
+                .dom_host_mut()
+                .set_attribute(meta, "content", "img-src 'none'")
+        );
+        for parent in [detached, body] {
+            assert!(runtime.dom_host_mut().append_child(parent, meta));
+            runtime.process_meta_content_security_policy_handle(document, meta);
+            assert!(
+                runtime
+                    .meta_content_security_policies_for_document(document)
+                    .is_empty()
+            );
+        }
+        assert!(
+            runtime
+                .dom_host_mut()
+                .set_attribute(meta, "content", "style-src 'none'")
+        );
+        let container = runtime.dom_host_mut().create_element("div");
+        assert!(runtime.dom_host_mut().append_child(container, meta));
+        assert!(runtime.dom_host_mut().append_child(head, container));
+        runtime.process_meta_content_security_policy_handle(document, meta);
+        assert!(runtime.dom_host_mut().append_child(body, meta));
+        let policies = runtime.meta_content_security_policies_for_document(document);
+        assert_eq!(policies.len(), 1);
+        assert_eq!(policies[0].as_str(), "style-src 'none'");
     }
 
     #[test]
@@ -2711,11 +2771,11 @@ mod tests {
             "content",
             "require-trusted-types-for 'script'"
         ));
-        assert!(
-            runtime
-                .dom_host_mut()
-                .append_child(child_document, child_meta)
-        );
+        let html = runtime.dom_host_mut().create_element("html");
+        let head = runtime.dom_host_mut().create_element("head");
+        assert!(runtime.dom_host_mut().append_child(child_document, html));
+        assert!(runtime.dom_host_mut().append_child(html, head));
+        assert!(runtime.dom_host_mut().append_child(head, child_meta));
         let reporting_endpoints = ContentSecurityPolicyReportingEndpoints::default();
 
         assert!(
@@ -2786,11 +2846,11 @@ mod tests {
             "content",
             "img-src 'none'; report-to csp; report-uri /ignored-meta-report"
         ));
-        assert!(
-            runtime
-                .dom_host_mut()
-                .append_child(child_document, child_meta)
-        );
+        let html = runtime.dom_host_mut().create_element("html");
+        let head = runtime.dom_host_mut().create_element("head");
+        assert!(runtime.dom_host_mut().append_child(child_document, html));
+        assert!(runtime.dom_host_mut().append_child(html, head));
+        assert!(runtime.dom_host_mut().append_child(head, child_meta));
 
         let child_url = Url::parse("https://child.example.test/page").unwrap();
         let request_url = child_url.join("image.png").unwrap();
