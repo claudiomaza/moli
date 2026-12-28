@@ -76,11 +76,27 @@ fn detached_document_url(parsed: &DomHost) -> Url {
         .unwrap_or_else(|| Url::parse("about:blank").expect("static about:blank parses"))
 }
 
+#[derive(Clone, Copy)]
+enum DocumentSource {
+    Other,
+    WindowlessHtml,
+}
+
 fn new_detached_document_shell<'s>(
     scope: &mut v8::PinScope<'s, '_>,
     kind: &str,
     content_type: &str,
     url: Url,
+) -> Option<v8::Local<'s, v8::Object>> {
+    new_document_shell(scope, kind, content_type, url, DocumentSource::Other)
+}
+
+fn new_document_shell<'s>(
+    scope: &mut v8::PinScope<'s, '_>,
+    kind: &str,
+    content_type: &str,
+    url: Url,
+    source: DocumentSource,
 ) -> Option<v8::Local<'s, v8::Object>> {
     let to_string_tag = if kind == "html" {
         Some("HTMLDocument")
@@ -98,6 +114,10 @@ fn new_detached_document_shell<'s>(
     );
     define_detached_state(scope, document, state);
     let handle = create_native_detached_document_handle_with_url(scope, kind, url)?;
+    if matches!(source, DocumentSource::WindowlessHtml) {
+        let runtime = context_host_ptr_from_global_bridge(scope)?;
+        unsafe { &mut *runtime }.register_inert_html_document(scope, handle);
+    }
     define_detached_native_handle(scope, document, handle);
     set_detached_document_content_type(scope, document, content_type)?;
     install_detached_document_instance_properties(scope, document, kind);
@@ -149,23 +169,16 @@ fn import_detached_document_children_from_host<'s>(
     scope: &mut v8::PinScope<'s, '_>,
     document: v8::Local<'s, v8::Object>,
     parsed: &DomHost,
-) -> Option<()> {
-    import_detached_document_children_from_host_with_reaction_policy(scope, document, parsed, false)
-}
-
-fn import_detached_document_children_from_host_with_reaction_policy<'s>(
-    scope: &mut v8::PinScope<'s, '_>,
-    document: v8::Local<'s, v8::Object>,
-    parsed: &DomHost,
-    append_to_current_reaction_queue: bool,
+    source: DocumentSource,
 ) -> Option<()> {
     let runtime_ptr = context_host_ptr_from_global_bridge(scope)?;
     let document_handle = detached_native_handle(scope, document)?;
-    let children = parsed
-        .child_handles(parsed.document_handle())
-        .collect::<Vec<_>>();
-    let lazy_native_import = parsed.dom().len() > 1_000;
-    for child in children {
+    // The imported HTML tree already owns every native node. Materialize
+    // a facade only when a script actually observes that node. This also
+    // keeps the wrapper kind independent of the input size. Browsing
+    // contexts and XML retain their existing projection policy.
+    let project = matches!(source, DocumentSource::Other) && parsed.dom().len() <= 1_000;
+    for child in parsed.child_handles(parsed.document_handle()) {
         let imported = unsafe { &mut *runtime_ptr }
             .dom_host_mut()
             .import_foreign_node_with_shadow_roots(document_handle, parsed, child, true)?;
@@ -174,28 +187,17 @@ fn import_detached_document_children_from_host_with_reaction_policy<'s>(
             runtime_ptr,
             &[imported],
         );
-        let inserted = if append_to_current_reaction_queue {
-            unsafe { &mut *runtime_ptr }
-                .insert_detached_native_child_appending_to_current_reaction_queue(
-                    scope,
-                    runtime_ptr,
-                    document_handle,
-                    imported,
-                    None,
-                )
-        } else {
-            unsafe { &mut *runtime_ptr }.insert_detached_native_child(
-                scope,
-                runtime_ptr,
-                document_handle,
-                imported,
-                None,
-            )
-        };
+        let inserted = unsafe { &mut *runtime_ptr }.insert_detached_native_child(
+            scope,
+            runtime_ptr,
+            document_handle,
+            imported,
+            None,
+        );
         if !inserted {
             return None;
         }
-        if !lazy_native_import {
+        if project {
             let imported_object = detached_native_object_for_handle(scope, runtime_ptr, imported)?;
             adopt_attached_imported_node_as_detached(scope, document, imported_object, document)?;
         }
@@ -204,12 +206,20 @@ fn import_detached_document_children_from_host_with_reaction_policy<'s>(
     Some(())
 }
 
+/// Parser-created windowless HTML documents have the same lifetime as
+/// createHTMLDocument results. This entry point accepts no frame metadata.
 pub(crate) fn build_detached_document_object_from_dom_host<'s>(
     scope: &mut v8::PinScope<'s, '_>,
-    kind: &str,
     parsed: DomHost,
 ) -> Option<v8::Local<'s, v8::Object>> {
-    build_detached_document_object_from_dom_host_with_content_type(scope, kind, parsed, None, None)
+    build_parsed_document(
+        scope,
+        "html",
+        parsed,
+        None,
+        None,
+        DocumentSource::WindowlessHtml,
+    )
 }
 
 pub(crate) fn build_detached_document_object_from_dom_host_with_content_type<'s>(
@@ -219,11 +229,31 @@ pub(crate) fn build_detached_document_object_from_dom_host_with_content_type<'s>
     content_type: Option<&str>,
     character_set: Option<&str>,
 ) -> Option<v8::Local<'s, v8::Object>> {
+    // A child browsing context still owns its document even when both
+    // metadata overrides are absent. XML keeps its existing lifetime too.
+    build_parsed_document(
+        scope,
+        kind,
+        parsed,
+        content_type,
+        character_set,
+        DocumentSource::Other,
+    )
+}
+
+fn build_parsed_document<'s>(
+    scope: &mut v8::PinScope<'s, '_>,
+    kind: &str,
+    parsed: DomHost,
+    content_type: Option<&str>,
+    character_set: Option<&str>,
+    source: DocumentSource,
+) -> Option<v8::Local<'s, v8::Object>> {
     let url = detached_document_url(&parsed);
     let quirks_mode = parsed.dom().document()?.quirks_mode();
     let content_type = content_type.unwrap_or(parsed.dom().document()?.content_type());
     let character_set = character_set.unwrap_or(parsed.dom().document()?.character_set());
-    let document = new_detached_document_shell(scope, kind, content_type, url)?;
+    let document = new_document_shell(scope, kind, content_type, url, source)?;
     if let Some(document_handle) = detached_native_handle(scope, document)
         && let Some(runtime_ptr) = context_host_ptr_from_global_bridge(scope)
     {
@@ -232,7 +262,7 @@ pub(crate) fn build_detached_document_object_from_dom_host_with_content_type<'s>
             .set_document_quirks_mode_for_handle(document_handle, quirks_mode);
     }
     set_detached_document_character_set(scope, document, character_set)?;
-    import_detached_document_children_from_host(scope, document, &parsed)?;
+    import_detached_document_children_from_host(scope, document, &parsed, source)?;
     Some(document)
 }
 
@@ -321,11 +351,12 @@ pub(in crate::native_bridge::document) fn build_detached_html_document_object<'s
     scope: &mut v8::PinScope<'s, '_>,
     title: Option<Vec<u16>>,
 ) -> Option<v8::Local<'s, v8::Object>> {
-    let document = new_detached_document_shell(
+    let document = new_document_shell(
         scope,
         "html",
         "text/html",
         Url::parse("about:blank").expect("static about:blank parses"),
+        DocumentSource::WindowlessHtml,
     )?;
     populate_native_html_document_shell(scope, document, title)?;
     Some(document)
