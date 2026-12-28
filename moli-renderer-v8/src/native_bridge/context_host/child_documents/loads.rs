@@ -607,6 +607,9 @@ impl PageScriptHost {
             }
             result => result,
         };
+        // A completed fetch can select object fallback without committing a
+        // child document. There will be no child load to publish its timing.
+        let mut object_fallback_network = None;
         let (result, object_fallback_required) = if object_attribute_navigation {
             match result {
                 Ok(download @ ChildDocumentLoadOutcome::Download(_)) => (Ok(download), false),
@@ -617,6 +620,7 @@ impl PageScriptHost {
                         .map(|network| network.status)
                         .filter(|status| !(200..300).contains(status));
                     if let Some(status) = failed_status {
+                        object_fallback_network = loaded.document_network;
                         (
                             Err(format!("object resource returned HTTP status {status}")),
                             true,
@@ -626,7 +630,7 @@ impl PageScriptHost {
                     }
                 }
                 Ok(ChildDocumentLoadOutcome::IgnoredNavigation { network, .. }) => {
-                    self.record_child_document_network_activity(&network_attribution, *network);
+                    object_fallback_network = Some(*network);
                     (
                         Err("object resource cannot be represented as a nested document".to_owned()),
                         true,
@@ -647,6 +651,14 @@ impl PageScriptHost {
         } else {
             (result, false)
         };
+        if let Some(network) = object_fallback_network {
+            if let Some(timing) = pending.frame_owner_resource_timing.take()
+                && network.response_body.is_some()
+            {
+                self.record_frame_owner_response_timing(scope, &timing, &network, true);
+            }
+            self.record_child_document_network_activity(&network_attribution, network);
+        }
         let creation_kind = if matches!(&result, Ok(ChildDocumentLoadOutcome::BlockedResponse(_))) {
             DocumentCreationKind::Error
         } else {
