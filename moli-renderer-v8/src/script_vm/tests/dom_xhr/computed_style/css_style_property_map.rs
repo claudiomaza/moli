@@ -97,6 +97,41 @@ fn overflow_clip_margin_style_maps_preserve_box_length_and_pair() {
 }
 
 #[test]
+fn scroll_snap_align_computed_values_retain_both_axes() {
+    let mut vm = new_parsed_test_vm(
+        "https://scroll-snap-align.test/",
+        "<!doctype html><style>div { scroll-snap-align: center }</style><div></div><div></div>",
+    );
+    let result = vm
+        .eval(
+            r#"
+            (() => {
+                const property = 'scroll-snap-align';
+                const [first, second] = document.querySelectorAll('div');
+                const declared = first.attributeStyleMap;
+                const computed = first.computedStyleMap();
+                const pair = (value, text) => value.constructor === CSSStyleValue && String(value) === text;
+                const original = computed.get(property);
+                if (!pair(original, 'center')) return 'rule';
+                declared.set(property, new CSSKeywordValue('start'));
+                if (!(declared.get(property) instanceof CSSKeywordValue)) return 'specified';
+                if (!pair(computed.get(property), 'start')) return 'single keyword';
+                const values = computed.getAll(property);
+                if (values.length !== 1 || !pair(values[0], 'start')) return 'getAll';
+                if (!pair(new Map(computed).get(property)[0], 'start')) return 'iteration';
+                first.style.scrollSnapAlign = 'end start';
+                if (!pair(computed.get(property), 'end start')) return 'distinct axes';
+                if (!pair(original, 'center')) return 'retained value';
+                second.attributeStyleMap.set(property, values[0]);
+                return getComputedStyle(second).scrollSnapAlign;
+            })()
+            "#,
+        )
+        .unwrap();
+    assert_eq!(result, "start");
+}
+
+#[test]
 fn scroll_snap_type_style_maps_retain_explicit_strictness() {
     let mut vm = new_parsed_test_vm(
         "https://scroll-snap-type.test/",
