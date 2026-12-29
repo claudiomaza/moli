@@ -10,7 +10,7 @@ use crate::context_bootstrap::{
     TextInsertion, replace_editable_selection_text, selection_value_for_window,
 };
 use crate::dom::{
-    forms::{ButtonTypeState, InputType},
+    forms::{ButtonTypeState, InputStepDirection, InputType},
     native::{Element, Node, select_display_size},
 };
 use crate::util::{
@@ -32,8 +32,9 @@ use super::super::super::PageScriptHost;
 use super::super::details_dialog::run_dialog_command_steps;
 use super::super::focus::{element_focus_target, focus_navigation_target};
 use super::super::forms::{
-    dispatch_form_reset_event, is_details_command, is_dialog_command, normalized_button_command,
-    popover_command_action, reset_form_default_action,
+    apply_input_step, dispatch_form_reset_event, is_details_command, is_dialog_command,
+    normalized_button_command, number_step_direction, popover_command_action,
+    reset_form_default_action,
 };
 use super::super::url_attributes::parsed_hyperlink_url;
 use super::super::{
@@ -1546,6 +1547,7 @@ fn perform_button_command_default_action(
         Custom,
         Dialog,
         Details,
+        NumberStep(InputStepDirection),
         Popover(&'static str),
     }
 
@@ -1571,6 +1573,11 @@ fn perform_button_command_default_action(
             Action::Dialog
         } else if target_element.is_html_element("details") && is_details_command(&command) {
             Action::Details
+        } else if target_element.is_html_input()
+            && target_element.input_type() == InputType::Number
+            && let Some(direction) = number_step_direction(&command)
+        {
+            Action::NumberStep(direction)
         } else if let Some(action) = popover_command_action(&command)
             && target_element.namespace() == "http://www.w3.org/1999/xhtml"
         {
@@ -1597,6 +1604,17 @@ fn perform_button_command_default_action(
     }
     match action {
         Action::Dialog => run_dialog_command_steps(scope, runtime_ptr, target, handle, &command),
+        Action::NumberStep(direction) => {
+            // A command listener can change the input's type, mutability or step.
+            if runtime.dom_host().element(target).is_some_and(|element| {
+                element.input_type() == InputType::Number && !element.has_attribute("readonly")
+            }) && !is_disabled_form_control(runtime, target)
+            {
+                // Like stepUp()/stepDown(), update the value without editing events.
+                // An input with no allowed step has no command action.
+                let _ = apply_input_step(scope, runtime_ptr, target, direction, 1.0);
+            }
+        }
         Action::Details => {
             // A command listener may have changed the open state.
             let is_open = has_reflected_attribute(runtime, target, "open");
