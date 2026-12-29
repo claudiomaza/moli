@@ -835,6 +835,8 @@ impl ClickActivation {
                 continue;
             }
             let action = if element.is_html_label() && !label_blocked {
+                // A label only forwards the click if it still has a control
+                // after dispatch. Keep the enclosing button as a fallback.
                 label_blocked = true;
                 ClickAction::Label {
                     handle,
@@ -848,6 +850,7 @@ impl ClickActivation {
                 || element.is_html_element("summary")
                 || extra_element(handle, element)
             {
+                control = Some(handle);
                 ClickAction::Element(handle)
             } else {
                 // Interactive descendants block a label. Links are handled in path
@@ -859,7 +862,6 @@ impl ClickActivation {
                 break;
             }
             activation.actions.push(action);
-            control = Some(handle);
         }
         activation
     }
