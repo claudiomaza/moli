@@ -3605,8 +3605,22 @@ pub struct ChildFrameNavigationSnapshot {
     pub security_origin_opaque: bool,
 }
 
+/// A buffered navigation has one snapshot. For a streaming navigation, the
+/// commit carries the headers and a later activity carries the terminal result
+/// under the same loader id.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum ChildFrameDocumentNetworkPhase {
+    #[default]
+    Complete,
+    ResponseStarted,
+    BodyFinished,
+    BodyFailed(String),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct ChildFrameDocumentNetworkSnapshot {
+    #[serde(skip)]
+    pub phase: ChildFrameDocumentNetworkPhase,
     pub request_url: String,
     pub request_method: String,
     #[serde(default)]
@@ -3653,9 +3667,8 @@ pub struct ChildFrameDocumentNetworkSnapshot {
     pub resource_timing_protocol: Option<NegotiatedHttpVersion>,
 }
 
-/// A completed child main-resource request whose Network facts remain
-/// observable even though its navigation no longer owns the current child
-/// Document.
+/// Network activity independent of a navigation commit, including a streamed
+/// body's terminal result and requests whose navigation was superseded.
 ///
 /// Keeping this separate from `ChildFrameNavigationSnapshot` prevents a stale
 /// response from synthesizing a navigation commit or lifecycle terminal.
@@ -4392,6 +4405,7 @@ mod tests {
         assert!(request.renderer_transport_charge_bytes() >= before + 8192);
 
         let mut snapshot = ChildFrameDocumentNetworkSnapshot {
+            phase: Default::default(),
             request_url: test_url("/first").to_string(),
             request_method: "GET".into(),
             request_headers: Vec::new(),

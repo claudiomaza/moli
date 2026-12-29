@@ -394,7 +394,7 @@ impl PageScriptHost {
         self.record_child_document_network_activity(completion.network_attribution(), snapshot)
     }
 
-    fn record_child_document_network_activity(
+    pub(super) fn record_child_document_network_activity(
         &mut self,
         attribution: &ChildDocumentLoadNetworkAttribution,
         snapshot: crate::protocol_types::ChildFrameDocumentNetworkSnapshot,
@@ -675,6 +675,7 @@ impl PageScriptHost {
                 .is_some_and(|entry| entry.has_cached_snapshot());
         let window_commit_preflight = self.capture_child_document_window_commit_preflight(handle);
         let mut completed_document_network = None;
+        let mut body = None;
         let mut response_links = crate::response_links::DocumentResponseLinks::default();
         let mut body_activity = ChildDocumentLoadBodyActivity::NoPageCodeOrEventDispatch;
         let snapshot_to_install = match result {
@@ -746,7 +747,7 @@ impl PageScriptHost {
                 ChildDocumentLoadOutcome::Loaded(loaded)
                 | ChildDocumentLoadOutcome::BlockedResponse(loaded),
             ) => {
-                let loaded = *loaded;
+                let mut loaded = *loaded;
                 let sandbox = self
                     .child_browsing_context_sandbox_policy_from_owner(handle)
                     .with_response_content_security_policy(loaded.policy_container.sandbox);
@@ -824,6 +825,11 @@ impl PageScriptHost {
                     .document_network
                     .as_ref()
                     .is_some_and(|network| network.from_cache);
+                body = super::response_body::PendingChildDocumentBody::start(
+                    &mut loaded,
+                    &mut pending,
+                    &network_attribution,
+                );
                 response_links = loaded.response_links;
                 completed_document_network = loaded.document_network;
                 let snapshot = super::super::ChildBrowsingContextSnapshot::with_content(
@@ -925,12 +931,18 @@ impl PageScriptHost {
         if let Some(snapshot) = snapshot_to_install.as_ref() {
             // Publish navigation start, main-resource Network facts and commit
             // as one owner action before parsing can publish descendants.
+            let streaming = body.is_some();
             let document_network = completed_document_network.as_ref().map(|network| {
+                let mut snapshot = network.clone();
+                if streaming {
+                    snapshot.phase =
+                        crate::protocol_types::ChildFrameDocumentNetworkPhase::ResponseStarted;
+                }
                 crate::protocol_types::ChildFrameDocumentNetworkActivitySnapshot {
                     frame_id: network_attribution.frame_id().to_owned(),
                     parent_frame_id: network_attribution.parent_frame_id().map(ToOwned::to_owned),
                     loader_id: network_attribution.loader_id().to_owned(),
-                    snapshot: network.clone(),
+                    snapshot,
                 }
             });
             let window_commit = self
@@ -941,7 +953,7 @@ impl PageScriptHost {
                     creation_kind,
                     Some(loader_id),
                 )
-                .with_navigation_resources(document_network, reserved_client);
+                .with_navigation_resources(document_network, reserved_client, body);
             let Some(install) = self.install_child_browsing_context_current_document_from_snapshot(
                 scope,
                 handle,
@@ -961,7 +973,10 @@ impl PageScriptHost {
             initial_classic_ready_work = install.initial_classic_ready_work;
             parser_stop_action = install.parser_stop_action;
             owner_transition = Some(install.owner_transition);
-            if let Some(current_owner) = install.owner_transition.current_owner()
+            // A streaming parser binds its own timing when it reaches EOF,
+            // which may already have happened during installation.
+            if !streaming
+                && let Some(current_owner) = install.owner_transition.current_owner()
                 && let Some(entry) = self.child_browsing_contexts.get_mut(&handle)
             {
                 let frame_owner_resource_timing = pending
@@ -1470,7 +1485,12 @@ impl ChildDocumentFetch {
                     ));
                 }
                 if !matches!(head.status, 204 | 205)
-                    && moli_web_mime::response_headers_indicate_attachment_download(&head.headers)
+                    && (moli_web_mime::response_headers_indicate_attachment_download(&head.headers)
+                        || (super::response_body::can_stream(&head)
+                            && !response.body_chunk_stream_is_exhausted()
+                            && !response
+                                .cancellation_handle()
+                                .response_completion_is_committed()))
                 {
                     body = Some(crate::network::ResourceInterceptionBody::new(
                         response,
@@ -1557,8 +1577,8 @@ impl ChildDocumentFetch {
         mut self,
         response: Result<crate::protocol_types::NavigationResponse, String>,
     ) {
-        // A response-stage override can turn an attachment back into a
-        // Document. Only that case needs materialization before committing.
+        // Response-stage overrides can change both MIME and disposition.
+        // Choose the parser only after the final headers and sniffing prefix.
         if response.as_ref().is_ok_and(|response| {
             !matches!(response.status, 204 | 205)
                 && !moli_web_mime::response_headers_indicate_attachment_download(&response.headers)
@@ -1568,14 +1588,9 @@ impl ChildDocumentFetch {
             loader.spawn_resource_task(async move {
                 let result = async {
                     let response = response?;
-                    let captured = body
-                        .capture(usize::MAX)
-                        .await
-                        .map_err(|error| error.to_string())?;
-                    let bytes = captured
-                        .try_bytes()
-                        .map_err(|error| error.to_string())?
-                        .into_owned();
+                    let (bytes, stream) =
+                        super::response_body::read_prefix(&response.head(), body).await?;
+                    self.response_body = stream;
                     Ok(
                         crate::protocol_types::NavigationResponse::from_head_and_materialized_body(
                             response.head(),
@@ -1590,14 +1605,14 @@ impl ChildDocumentFetch {
                     )
                 }
                 .await;
-                self.complete_materialized_response(result);
+                self.complete_prepared_response(result);
             });
             return;
         }
-        self.complete_materialized_response(response);
+        self.complete_prepared_response(response);
     }
 
-    fn complete_materialized_response(
+    fn complete_prepared_response(
         mut self,
         response: Result<crate::protocol_types::NavigationResponse, String>,
     ) {
@@ -1823,7 +1838,7 @@ fn child_document_load_outcome_from_response(
     timing: ChildDocumentTiming<'_>,
     encoding_context: &super::encoding::ChildDocumentEncodingContext,
     download_policy: ChildNavigationDownloadPolicy,
-    download_body: Option<crate::network::ResourceInterceptionBody>,
+    mut response_stream: Option<crate::network::ResourceInterceptionBody>,
     resource_timing_status: Option<u16>,
     request_body: Option<String>,
     network_response_extra_info: Option<moli_fetch::NetworkResponseExtraInfo>,
@@ -1848,6 +1863,7 @@ fn child_document_load_outcome_from_response(
         .try_into_materialized_bytes()
         .map_err(|_| "child document response body should remain materialized".to_owned())?;
     let mut network = crate::protocol_types::ChildFrameDocumentNetworkSnapshot {
+        phase: Default::default(),
         request_url: head
             .redirect_chain
             .first()
@@ -1901,12 +1917,12 @@ fn child_document_load_outcome_from_response(
     );
     // 204/205 cannot start downloads. Required CSP is still enforced below.
     if matches!(head.status, 204 | 205) {
-        if let Some(body) = download_body {
+        if let Some(body) = response_stream.take() {
             body.cancel();
         }
     } else if moli_web_mime::response_headers_indicate_attachment_download(&head.headers) {
         if !download_policy.allows_response(&policy_container) {
-            if let Some(body) = download_body {
+            if let Some(body) = response_stream.take() {
                 body.cancel();
             }
             return Ok(ChildDocumentLoadOutcome::IgnoredNavigation {
@@ -1914,7 +1930,7 @@ fn child_document_load_outcome_from_response(
                 resource_timing_status: None,
             });
         }
-        let body = download_body
+        let body = response_stream
             .map(crate::runtime::RendererDownloadBody::Network)
             .unwrap_or_else(|| bytes.into());
         // Attachment bodies belong only to the download, not the aborted
@@ -1932,7 +1948,9 @@ fn child_document_load_outcome_from_response(
         )));
     }
     let response_body = SubresourceResponseBody::from_bytes(bytes);
-    network.response_body = Some(response_body.clone());
+    if response_stream.is_none() {
+        network.response_body = Some(response_body.clone());
+    }
     policy_container.document_referrer = document_referrer;
     if !target.apply_response_policy(&mut policy_container, &head.final_url, &head.headers) {
         return Ok(ChildDocumentLoadOutcome::blocked_response(
@@ -1947,7 +1965,7 @@ fn child_document_load_outcome_from_response(
             resource_timing_status,
         });
     }
-    let (content_type, content, character_set) = {
+    let (content_type, content, character_set, body_stream) = {
         let body_bytes = response_body
             .try_bytes()
             .map_err(|error| format!("failed to read child document response body: {error}"))?;
@@ -1963,17 +1981,32 @@ fn child_document_load_outcome_from_response(
             Some(&mime),
             policy_container.sandbox.forces_opaque_origin,
         );
-        let (content, character_set) = decode_navigation_document_response(
-            &body_bytes,
-            &head.headers,
-            Some(&mime),
-            &navigation_url,
-            fallback,
-        );
-        (Some(mime), content, character_set.to_owned())
+        if let Some(body) = response_stream {
+            let stream = crate::types::ChildDocumentBodyStream {
+                body,
+                prefix: body_bytes.into_owned(),
+                fallback: fallback.map(str::to_owned),
+            };
+            (
+                Some(mime),
+                crate::navigation_document::NavigationDocumentContent::Text(String::new()),
+                String::new(),
+                Some(Box::new(stream)),
+            )
+        } else {
+            let (content, character_set) = decode_navigation_document_response(
+                &body_bytes,
+                &head.headers,
+                Some(&mime),
+                &navigation_url,
+                fallback,
+            );
+            (Some(mime), content, character_set.to_owned(), None)
+        }
     };
     Ok(ChildDocumentLoadOutcome::Loaded(Box::new(
         LoadedChildDocument {
+            body_stream,
             cross_origin_redirect: head
                 .redirect_chain
                 .iter()
