@@ -151,7 +151,7 @@ struct TransformStreamPrototypeAttributesDeclaration {
 }
 
 #[derive(WebApiFunctionTemplate)]
-#[webapi(interface = web_api_interfaces::TextEncoderStream, enumerable)]
+#[webapi(interface = web_api_interfaces::TextEncoderStream, enumerable, signature)]
 struct TextEncoderStreamPrototypeAttributesDeclaration {
     #[webapi(accessor_property, resolved_getter = transform_stream_readable_getter_callback)]
     readable: (),
@@ -161,7 +161,7 @@ struct TextEncoderStreamPrototypeAttributesDeclaration {
 }
 
 #[derive(WebApiFunctionTemplate)]
-#[webapi(interface = web_api_interfaces::TextDecoderStream, enumerable)]
+#[webapi(interface = web_api_interfaces::TextDecoderStream, enumerable, signature)]
 struct TextDecoderStreamPrototypeAttributesDeclaration {
     #[webapi(accessor_property, resolved_getter = transform_stream_readable_getter_callback)]
     readable: (),
