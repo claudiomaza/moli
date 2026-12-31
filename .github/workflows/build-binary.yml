@@ -21,6 +21,10 @@ jobs:
           ref: ${{ inputs.ref || github.ref_name }}
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
+      - name: Install system deps (fontconfig para yeslogic-fontconfig-sys)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev pkg-config
       - name: Build release moli (linux x86_64)
         run: |
           set -euo pipefail
