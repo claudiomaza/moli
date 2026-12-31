@@ -1,0 +1,41 @@
+name: Build binary (Actions)
+# Compila el paquete moli en el tag sync-* indicado y publica el asset.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag sync-* a compilar"
+        required: true
+        default: "main"
+  push:
+    tags: ["build-*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref_name }}
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build release moli (linux x86_64)
+        run: |
+          set -euo pipefail
+          cargo build --release --locked -p moli
+          mkdir -p bin
+          install -m 0755 target/release/moli bin/moli-linux-amd64
+          (cd bin && sha256sum moli-linux-amd64 > moli-linux-amd64.sha256)
+          ls -lh bin
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}-${{ github.sha }}
+          name: "build ${{ github.sha }}"
+          prerelease: true
+          files: bin/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moli-linux-amd64
+          path: bin/*
